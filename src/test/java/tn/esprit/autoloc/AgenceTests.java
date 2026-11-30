@@ -26,6 +26,7 @@ import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
+import tn.esprit.autoloc.service.IAgenceService;
 
 @SpringBootTest
 @EnableJpaRepositories(considerNestedRepositories = true)
@@ -34,7 +35,8 @@ public class AgenceTests {
     // =========================================================
     // REPOSITORIES
     // =========================================================
-
+    @Autowired
+    private IAgenceService agenceService;
     // Repository basique
     @Autowired
     private AgenceRepository basicAgenceRepository;
@@ -57,6 +59,16 @@ public class AgenceTests {
     // =========================================================
     // METHODES UTILITAIRES
     // =========================================================
+    @Test
+    void createAgence() {
+        Agence agence = creerAgence();
+
+        Agence saved = agenceService.create(agence);
+
+        assertNotNull(saved.getIdAgence());
+        assertEquals("Agence Test", saved.getNom());
+        assertTrue(basicAgenceRepository.existsById(saved.getIdAgence()));
+    }
 
     private Agence creerAgence() {
 

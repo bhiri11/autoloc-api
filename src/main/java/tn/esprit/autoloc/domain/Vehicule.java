@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -60,6 +61,7 @@ public class Vehicule {
             optional = true
     )
     @JoinColumn(name = "id_agence", nullable = true)
+    @JsonIgnore
     private Agence agence;
 
     /*
@@ -76,6 +78,7 @@ public class Vehicule {
             fetch = FetchType.LAZY,
             cascade = CascadeType.REMOVE
     )
+    @JsonIgnore
     private List<Reservation> reservations;
 
     /*
@@ -87,6 +90,7 @@ public class Vehicule {
             mappedBy = "vehicule",
             fetch = FetchType.LAZY
     )
+    @JsonIgnore
     private List<Maintenance> maintenances;
 
     /*
@@ -105,5 +109,6 @@ public class Vehicule {
             joinColumns = @JoinColumn(name = "id_vehicule"),
             inverseJoinColumns = @JoinColumn(name = "id_equipement")
     )
+    @JsonIgnore
     private Set<Equipement> equipements = new HashSet<>();
 }

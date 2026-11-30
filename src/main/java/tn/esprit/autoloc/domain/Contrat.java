@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,5 +38,6 @@ public class Contrat {
             mappedBy = "contrat",
             fetch = FetchType.LAZY
     )
+    @JsonIgnore
     private Reservation reservation;
 }

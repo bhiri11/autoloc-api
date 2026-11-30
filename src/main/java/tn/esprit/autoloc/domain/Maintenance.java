@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 
 import jakarta.persistence.*;
@@ -26,6 +27,7 @@ public class Maintenance {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_vehicule")
+    @JsonIgnore
     private Vehicule vehicule;
 
     public Maintenance() {

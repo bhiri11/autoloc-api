@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -58,5 +59,6 @@ public class Agence {
             mappedBy = "agence",
             fetch = FetchType.LAZY
     )
+    @JsonIgnore
     private Set<Employe> employes = new HashSet<>();
 }

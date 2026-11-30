@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -32,16 +33,19 @@ public class Reservation {
     // Relation Reservation -> Vehicule
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_vehicule")
+    @JsonIgnore
     private Vehicule vehicule;
 
     // Relation Reservation -> Client
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_client")
+    @JsonIgnore
     private Client client;
 
     // Relation Reservation -> Contrat
     // La clé étrangère est dans la table reservation
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_contrat")
+    @JsonIgnore
     private Contrat contrat;
 }
