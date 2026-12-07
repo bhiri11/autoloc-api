@@ -22,26 +22,31 @@
 
 ---
 
-# Atelier ASI chap. 10 : DTO & Validators
+# Atelier ASI chap. 11 : Keywords & JPQL
 
-## Partie I : DTO + MapStruct
-- `pom.xml` : dépendance `mapstruct` + `mapstruct-processor` et `lombok-mapstruct-binding` dans `annotationProcessorPaths` (ordre : Lombok, binding, MapStruct)
-- `web/dto` : un DTO par entité (`AgenceDTO`, `VehiculeDTO`, `ClientDTO`, `EmployeDTO`, `EquipementDTO`, `MaintenanceDTO`, `ReservationDTO`, `ContratDTO`, `PaiementDTO`), sans les associations JPA
-- `web/mapper` : `MapperConfiguration` (componentModel spring) + un mapper MapStruct par entité (`toDto`, `toEntity`, `toDtoList`, `toEntityList`)
-- Les 9 contrôleurs reçoivent et renvoient des DTO : plus aucune entité JPA exposée (anomalie POJO résolue)
+## Partie I (JPA Keywords)
+- `ResourceNotFoundException` : constructeur `(ressource, attribut, Object valeur)` pour tout type de valeur
+- `MultipleChoicesException` (nouvelle) : traitée globalement par `GlobalExceptionHandler` -> HTTP 409
+- `AgenceRepository.findByNom` + `AgenceService.findByNom` : 200 / 404 (introuvable) / 409 (non unique)
+- `AgenceRepository.findByAdresseContainingIgnoreCase` : `GET /agences/findByAdresse?adresse=...`
+- `VehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc` : `GET /vehicules/tarif-min?tarif=...`
 
-## Partie II : Validation
-- Dépendance `spring-boot-starter-validation` (déjà présente)
-- Contraintes Jakarta Validation avec messages en français sur tous les DTO (`@NotBlank`, `@NotNull`, `@Size`, `@Pattern`, `@Email`, `@Past`, `@PositiveOrZero`)
-- `@Valid` sur les `@RequestBody` de création et de modification
-- `GlobalExceptionHandler` : un échec de validation renvoie 400 avec `message` et `errors` (champ -> message), voir `ValidationErrorResponse`
-- Postman : nouveau dossier "Validation DTO (chap. 10)" (4 requêtes attendues en 400)
+## Partie II (JPQL)
+| Question | Endpoint |
+|---|---|
+| Q10 véhicule par immatriculation (404 si introuvable) | `GET /vehicules/immatriculation?immatriculation=...` |
+| Q11 véhicules dont l'agence a au moins N employés (effectif) | `GET /vehicules/agence-effectif?effectif=N` |
+| Q12 liste des marques | `GET /vehicules/marques` |
+| Q13 véhicules au-dessus du tarif moyen, tri décroissant | `GET /vehicules/tarif-superieur-moyenne` |
+| Q14 DTO `AgenceVehiculesDTO` (couche dépôts, `repository/dto`) | - |
+| Q15 agences avec leur nombre de véhicules | `GET /agences/nb-vehicules` |
+| Q16 véhicule par défaut (date en cours dans l'immatriculation) | `POST /vehicules/defaut` |
+| Q17 contrats signés dans l'année en cours | `GET /contrats/annee-courante` |
 
-## Compiler et lancer
-```
-mvn clean install -DskipTests
-mvn spring-boot:run
-```
-(`AgenceTests` contient des `Assertions.fail` volontaires d'affichage et nécessite MariaDB : d'où `-DskipTests`.)
-Swagger : http://localhost:8081/api/swagger-ui.html
+## Corrections apportées
+- `findByNom` en `GET` (au lieu de `POST`), annotations Swagger dupliquées supprimées
+- cas « plusieurs agences » : 409 (avant : 400 via `IllegalArgumentException`)
+- message 404 correct (« introuvable avec nom = ... »)
 
+## Postman
+Dossier **Chap11 - Keywords & JPQL** dans la collection : exécuter avec *Run folder* (les requêtes « 00 - Préparation » créent les données, l'ordre compte).

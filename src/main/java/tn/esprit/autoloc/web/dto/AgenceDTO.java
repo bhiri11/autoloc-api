@@ -8,7 +8,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** DTO de l'entité Agence (sans la liste des véhicules : évite les boucles JSON). */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

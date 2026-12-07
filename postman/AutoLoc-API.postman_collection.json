@@ -3374,10 +3374,10 @@
       ]
     },
     {
-      "name": "Validation DTO (chap. 10)",
+      "name": "Chap11 - Keywords & JPQL",
       "item": [
         {
-          "name": "Agence-nom-vide",
+          "name": "00 - Préparation : agence au nom unique",
           "request": {
             "method": "POST",
             "header": [
@@ -3397,7 +3397,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"\",\n  \"telephone\": \"71000000\",\n  \"ville\": \"Tunis\"\n}",
+              "raw": "{\n  \"nom\": \"{{nomUnique}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"Avenue Habib Bourguiba Chap11\",\n  \"telephone\": \"71000000\",\n  \"email\": \"unique@autoloc.tn\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3407,25 +3407,29 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set(\"nomUnique\", \"AgenceChap11-\" + ts);",
+                  "pm.collectionVariables.set(\"nomDoublon\", \"AgenceDoublon-\" + ts);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Message de validation pour le champ nom\", function () {",
-                  "    const json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"errors\");",
-                  "    pm.expect(json.errors).to.have.property(\"nom\");",
-                  "});"
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Vehicule-immatriculation-vide",
+          "name": "00 - Préparation : agence en double (1/2)",
           "request": {
             "method": "POST",
             "header": [
@@ -3435,17 +3439,17 @@
               }
             ],
             "url": {
-              "raw": "{{asiApiUrl}}/vehicules",
+              "raw": "{{asiApiUrl}}/agences",
               "host": [
                 "{{asiApiUrl}}"
               ],
               "path": [
-                "vehicules"
+                "agences"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"immatriculation\": \"\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"208\",\n  \"statut\": \"DISPONIBLE\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 80.0\n}",
+              "raw": "{\n  \"nom\": \"{{nomDoublon}}\",\n  \"ville\": \"Sfax\",\n  \"adresse\": \"Rue de la Liberté\",\n  \"telephone\": \"74000000\",\n  \"email\": \"doublon1@autoloc.tn\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3459,21 +3463,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Message de validation pour le champ immatriculation\", function () {",
-                  "    const json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"errors\");",
-                  "    pm.expect(json.errors).to.have.property(\"immatriculation\");",
-                  "});"
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Vehicule-tarif-negatif",
+          "name": "00 - Préparation : agence en double (2/2)",
           "request": {
             "method": "POST",
             "header": [
@@ -3483,17 +3480,17 @@
               }
             ],
             "url": {
-              "raw": "{{asiApiUrl}}/vehicules",
+              "raw": "{{asiApiUrl}}/agences",
               "host": [
                 "{{asiApiUrl}}"
               ],
               "path": [
-                "vehicules"
+                "agences"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"immatriculation\": \"TU-123456\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"208\",\n  \"statut\": \"DISPONIBLE\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": -5\n}",
+              "raw": "{\n  \"nom\": \"{{nomDoublon}}\",\n  \"ville\": \"Sfax\",\n  \"adresse\": \"Rue de la Liberté\",\n  \"telephone\": \"74000000\",\n  \"email\": \"doublon2@autoloc.tn\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3507,13 +3504,178 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Message de validation pour le champ tarifJournalier\", function () {",
-                  "    const json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"errors\");",
-                  "    pm.expect(json.errors).to.have.property(\"tarifJournalier\");",
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q5 - Agence par nom : trouvée (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom={{nomUnique}}",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{nomUnique}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Le nom correspond\", function () { pm.expect(pm.response.json().nom).to.eql(pm.collectionVariables.get(\"nomUnique\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q5 - Agence par nom : introuvable (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom=AgenceInexistante",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "AgenceInexistante"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q5 - Agence par nom : plusieurs résultats (409)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom={{nomDoublon}}",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{nomDoublon}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q6 - Agences par partie d'adresse",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByAdresse?adresse=habib bourguiba",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByAdresse"
+              ],
+              "query": [
+                {
+                  "key": "adresse",
+                  "value": "habib bourguiba"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Au moins une agence\", function () { pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q16 - Ajouter un véhicule par défaut",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/defaut",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "defaut"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Immatriculation avec la date du jour\", function () {",
+                  "    const d = new Date().toISOString().slice(0,10).replace(/-/g, \"\");",
+                  "    const immat = pm.response.json().immatriculation;",
+                  "    pm.expect(immat).to.include(d);",
+                  "    pm.collectionVariables.set(\"immat\", immat);",
                   "});"
                 ]
               }
@@ -3521,32 +3683,25 @@
           ]
         },
         {
-          "name": "Client-email-invalide",
+          "name": "Q7 - Véhicules tarif >= valeur (tri décroissant)",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{asiApiUrl}}/clients",
+              "raw": "{{asiApiUrl}}/vehicules/tarif-min?tarif=0",
               "host": [
                 "{{asiApiUrl}}"
               ],
               "path": [
-                "clients"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nom\": \"Ben Ali\",\n  \"prenom\": \"Sami\",\n  \"cin\": \"12345678\",\n  \"telephone\": \"20123456\",\n  \"email\": \"pas-un-email\",\n  \"numeroPermis\": \"P123\",\n  \"dateNaissance\": \"1995-05-20\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+                "vehicules",
+                "tarif-min"
+              ],
+              "query": [
+                {
+                  "key": "tarif",
+                  "value": "0"
                 }
-              }
+              ]
             }
           },
           "event": [
@@ -3555,13 +3710,238 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Message de validation pour le champ email\", function () {",
-                  "    const json = pm.response.json();",
-                  "    pm.expect(json).to.have.property(\"errors\");",
-                  "    pm.expect(json.errors).to.have.property(\"email\");",
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trié du plus grand au plus petit\", function () {",
+                  "    const t = pm.response.json().map(v => v.tarifJournalier);",
+                  "    for (let i = 1; i < t.length; i++) { pm.expect(t[i-1]).to.be.at.least(t[i]); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q10 - Véhicule par immatriculation : trouvé (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/immatriculation?immatriculation={{immat}}",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "immatriculation"
+              ],
+              "query": [
+                {
+                  "key": "immatriculation",
+                  "value": "{{immat}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Immatriculation identique\", function () { pm.expect(pm.response.json().immatriculation).to.eql(pm.collectionVariables.get(\"immat\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q10 - Véhicule par immatriculation : introuvable (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/immatriculation?immatriculation=INTROUVABLE-000",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "immatriculation"
+              ],
+              "query": [
+                {
+                  "key": "immatriculation",
+                  "value": "INTROUVABLE-000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q11 - Véhicules selon l'effectif de l'agence",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/agence-effectif?effectif=1",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "agence-effectif"
+              ],
+              "query": [
+                {
+                  "key": "effectif",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Réponse = tableau\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q12 - Liste des marques",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/marques",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "marques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Tableau de chaînes\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q13 - Véhicules au-dessus du tarif moyen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/tarif-superieur-moyenne",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "tarif-superieur-moyenne"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trié du plus grand au plus petit\", function () {",
+                  "    const t = pm.response.json().map(v => v.tarifJournalier);",
+                  "    for (let i = 1; i < t.length; i++) { pm.expect(t[i-1]).to.be.at.least(t[i]); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q15 - Agences avec nombre de véhicules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/nb-vehicules",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "nb-vehicules"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Chaque élément contient nbVehicules\", function () {",
+                  "    pm.response.json().forEach(a => pm.expect(a).to.have.property(\"nbVehicules\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Q17 - Contrats de l'année en cours",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/contrats/annee-courante",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "contrats",
+                "annee-courante"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Signés cette année\", function () {",
+                  "    const y = new Date().getFullYear();",
+                  "    pm.response.json().forEach(k => pm.expect(new Date(k.dateSignature).getFullYear()).to.eql(y));",
                   "});"
                 ]
               }
